@@ -1,4 +1,5 @@
 -- database\5_rbac.sql
+-- NOTE: Demo passwords for local development only. Change them before any real deployment.
 
 USE uniclub_db;
 
