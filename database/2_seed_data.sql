@@ -23,7 +23,7 @@ INSERT INTO users (user_id, student_id, full_name, username, email, password_has
 -- Club Managers
 (2, '66010001', 'Somchai Jaidee', 'somchai_mgr', 'somchai@g.siit.tu.ac.th', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Manager'),
-(3, '66010002', 'Srigrid Mahamintree', 'srigrid_mgr', 'srigrid@g.siit.tu.ac.th', 
+(3, '66010002', 'Siriwan Meechai', 'siriwan_mgr', 'siriwan@g.siit.tu.ac.th', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Manager'),
 (4, '66010003', 'Thanaporn Sukontapatipark', 'thanaporn_mgr', 'thanaporn@g.siit.tu.ac.th', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Manager'),
