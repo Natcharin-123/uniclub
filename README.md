@@ -6,9 +6,13 @@ Built as a team project (team of 4) for the Database course (CSS326) at SIIT, Th
 
 ## My Role
 
-**Club & Event system logic**: the server-side logic for clubs and events: club proposals and approval, event scheduling with venue checks, and seat registration and cancellation.
+**Club & Event system logic and UI**: the server-side logic and pages for clubs and events: club proposals and approval, event scheduling with venue checks, and seat registration and cancellation.
 
-Other team roles: Admin & Authentication, Database Architect, UI Design.
+Other team roles: Admin & Authentication, Database Architect, UI Design (other pages).
+
+## AI Assistance
+
+This project was built with the help of AI tools. I used ChatGPT to generate code from my prompts, then tested the features and debugged issues.
 
 ## Features
 
