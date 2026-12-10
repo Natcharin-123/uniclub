@@ -1,0 +1,488 @@
+<%# views\events\edit.ejs %>
+
+    <!DOCTYPE html>
+    <html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Edit Event - UniClub</title>
+
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                font-family: Arial, sans-serif;
+                background: #f3f5f9;
+                color: #222;
+            }
+
+            .container {
+                max-width: 1250px;
+                margin: 0 auto;
+                padding: 25px 20px;
+            }
+
+            /* Navigation */
+
+            .navbar {
+                background: white;
+                padding: 18px 25px;
+                border-radius: 14px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 15px;
+                flex-wrap: wrap;
+                box-shadow: 0 2px 10px #0000000a;
+            }
+
+            .brand {
+                font-weight: bold;
+                font-size: 20px;
+                color: #243e70;
+            }
+
+            .nav-links {
+                display: flex;
+                gap: 25px;
+                align-items: center;
+                flex-wrap: wrap;
+            }
+
+            a {
+                color: #2877bd;
+                text-decoration: none;
+            }
+
+            .nav-links a {
+                color: #333;
+            }
+
+            .nav-links .active {
+                color: #2877bd;
+                font-weight: bold;
+            }
+
+            .nav-links .logout {
+                color: #bd2635;
+            }
+
+            /* Hero */
+
+            .hero {
+                background: linear-gradient(110deg, #203d72, #315da5);
+                color: white;
+                padding: 35px;
+                margin-top: 25px;
+                border-radius: 15px;
+            }
+
+            .hero h1 {
+                margin: 0 0 10px;
+                font-size: 30px;
+            }
+
+            .hero p {
+                margin: 0;
+                color: #e2eaf8;
+            }
+
+            /* Form Panel */
+
+            .panel {
+                background: white;
+                padding: 30px;
+                margin-top: 25px;
+                border-radius: 14px;
+                box-shadow: 0 2px 10px #00000008;
+            }
+
+            .panel h2 {
+                margin: 0 0 8px;
+                color: #203d72;
+            }
+
+            .subtitle {
+                margin: 0 0 25px;
+                color: #64748b;
+                line-height: 1.5;
+            }
+
+            .form-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 22px;
+            }
+
+            .form-group {
+                display: flex;
+                flex-direction: column;
+                gap: 9px;
+            }
+
+            .full-width {
+                grid-column: 1 / -1;
+            }
+
+            label {
+                font-weight: bold;
+                font-size: 14px;
+                color: #424b5c;
+            }
+
+            input,
+            select,
+            textarea {
+                width: 100%;
+                padding: 12px;
+                border: 1px solid #d4d9e3;
+                border-radius: 7px;
+                font-family: inherit;
+                font-size: 14px;
+                background: white;
+                color: #222;
+            }
+
+            input:focus,
+            select:focus,
+            textarea:focus {
+                outline: none;
+                border-color: #1678df;
+                box-shadow: 0 0 0 3px #1678df1c;
+            }
+
+            textarea {
+                resize: vertical;
+                min-height: 110px;
+            }
+
+            .helper {
+                color: #7a8494;
+                font-size: 12px;
+                line-height: 1.5;
+            }
+
+            /* Buttons */
+
+            .form-actions {
+                display: flex;
+                justify-content: flex-end;
+                gap: 12px;
+                margin-top: 28px;
+                padding-top: 22px;
+                border-top: 1px solid #e8ebf0;
+                flex-wrap: wrap;
+            }
+
+            button,
+            .button-link {
+                padding: 12px 22px;
+                border: none;
+                border-radius: 7px;
+                cursor: pointer;
+                font-size: 14px;
+                font-weight: bold;
+                text-decoration: none;
+                display: inline-block;
+                text-align: center;
+            }
+
+            .btn-blue {
+                background: #1678df;
+                color: white;
+            }
+
+            .btn-outline {
+                background: white;
+                color: #424b5c;
+                border: 1px solid #d4d9e3;
+            }
+
+            .alert-error {
+                background: #fff0f0;
+                color: #b42332;
+                padding: 15px;
+                border-radius: 8px;
+                border: 1px solid #f2c4c9;
+                margin-bottom: 22px;
+            }
+
+            .alert-info {
+                background: #eef4ff;
+                color: #284d8d;
+                padding: 16px;
+                border-radius: 8px;
+                line-height: 1.6;
+            }
+
+            .back-link {
+                display: inline-block;
+                margin-top: 22px;
+                color: #2877bd;
+                font-weight: bold;
+            }
+
+            @media (max-width: 700px) {
+                .container {
+                    padding: 15px;
+                }
+
+                .hero {
+                    padding: 25px;
+                }
+
+                .hero h1 {
+                    font-size: 25px;
+                }
+
+                .panel {
+                    padding: 20px;
+                }
+
+                .form-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .form-actions {
+                    flex-direction: column-reverse;
+                }
+
+                .form-actions button,
+                .form-actions .button-link {
+                    width: 100%;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="container">
+
+            <!-- Navigation -->
+            <nav class="navbar">
+                <div class="brand">
+                    🎓 SIIT TU <small>CLUBS & EVENTS</small>
+                </div>
+
+                <div class="nav-links">
+                    <a href="/dashboard">Dashboard</a>
+                    <a href="/clubs">Clubs</a>
+                    <a href="/events" class="active">Events</a>
+                    <a href="/activities">My Activities</a>
+
+                    <% if (currentUser) { %>
+                        <a href="/auth/logout" class="logout">
+                            Log Out
+                        </a>
+                        <% } else { %>
+                            <a href="/auth/login">
+                                Log In
+                            </a>
+                            <% } %>
+                </div>
+
+                <div>
+                    <% if (currentUser) { %>
+                        <strong>
+                            <%= currentUser.username %>
+                        </strong>
+                        (<%= currentUser.role %>)
+                            <% } else { %>
+                                Guest
+                                <% } %>
+                </div>
+            </nav>
+
+            <!-- Hero -->
+            <section class="hero">
+                <h1>Edit Event</h1>
+                <p>
+                    Update your event information and manage event details.
+                </p>
+            </section>
+
+            <!-- Create Event Form -->
+            <section class="panel">
+                <h2>Event Information</h2>
+                <p class="subtitle">
+                    Update the information below and save your changes.
+                </p>
+
+                <% if (error) { %>
+                    <div class="alert-error">
+                        <%= error %>
+                    </div>
+                    <% } %>
+
+
+                        <form method="POST" action="/events/<%= event.event_id %>/edit">
+
+                            <div class="form-grid">
+
+                                <!-- Club - Read Only -->
+                                <div class="form-group">
+                                    <label for="club_name">Club</label>
+
+                                    <input type="text" id="club_name" value="<%= event.club_name %>" readonly>
+
+                                    <span class="helper">
+                                        The event's club cannot be changed.
+                                    </span>
+                                </div>
+
+                                <!-- Venue -->
+                                <div class="form-group">
+                                    <label for="venue_id">Venue *</label>
+                                    <select id="venue_id" name="venue_id" required>
+                                        <% venues.forEach(venue=> { %>
+                                            <option value="<%= venue.venue_id %>"
+                                                <%=Number(venue.venue_id)===Number(event.venue_id) ? 'selected' : '' %>
+                                                >
+                                                <%= venue.building %> -
+                                                    <%= venue.room_name %>
+                                                        (Capacity: <%= venue.capacity %>)
+                                            </option>
+                                            <% }); %>
+                                    </select>
+                                </div>
+
+                                <!-- Event Title -->
+                                <div class="form-group full-width">
+                                    <label for="title">Event Title *</label>
+                                    <input type="text" id="title" name="title" maxlength="255"
+                                        placeholder="e.g. Campus Hackathon 2026" value="<%= event.title %>" required>
+                                </div>
+
+                                <!-- Description -->
+                                <div class="form-group full-width">
+                                    <label for="description">Description</label>
+                                    <textarea id="description" name="description" rows="4"
+                                        placeholder="Describe the event, activities and objectives..."><%= event.description || '' %></textarea>
+                                </div>
+
+                                <!-- Start Date & Time (Strict 24-Hour) -->
+                                <div class="form-group">
+                                    <label>Start Date & Time (24-Hour) *</label>
+                                    <div style="display: flex; gap: 8px; align-items: center;">
+                                        <input type="date" id="start_day" required
+                                            style="flex: 2; padding: 12px; border: 1px solid #d4d9e3; border-radius: 7px; background: white;">
+                                        <select id="start_hour"
+                                            style="flex: 1; padding: 12px; border: 1px solid #d4d9e3; border-radius: 7px; background: white; font-weight: bold;"></select>
+                                        <span style="font-weight: bold; font-size: 16px;">:</span>
+                                        <select id="start_minute"
+                                            style="flex: 1; padding: 12px; border: 1px solid #d4d9e3; border-radius: 7px; background: white; font-weight: bold;"></select>
+                                    </div>
+                                    <!-- Preserves your exact value="<%= event.start_date_input %>" -->
+                                    <input type="hidden" id="start_date" name="start_date"
+                                        value="<%= event.start_date_input %>" required>
+                                </div>
+
+                                <!-- End Date & Time (Strict 24-Hour) -->
+                                <div class="form-group">
+                                    <label>End Date & Time (24-Hour) *</label>
+                                    <div style="display: flex; gap: 8px; align-items: center;">
+                                        <input type="date" id="end_day" required
+                                            style="flex: 2; padding: 12px; border: 1px solid #d4d9e3; border-radius: 7px; background: white;">
+                                        <select id="end_hour"
+                                            style="flex: 1; padding: 12px; border: 1px solid #d4d9e3; border-radius: 7px; background: white; font-weight: bold;"></select>
+                                        <span style="font-weight: bold; font-size: 16px;">:</span>
+                                        <select id="end_minute"
+                                            style="flex: 1; padding: 12px; border: 1px solid #d4d9e3; border-radius: 7px; background: white; font-weight: bold;"></select>
+                                    </div>
+                                    <!-- Preserves your exact value="<%= event.end_date_input %>" -->
+                                    <input type="hidden" id="end_date" name="end_date"
+                                        value="<%= event.end_date_input %>" required>
+                                </div>
+
+                                <!-- Capacity -->
+                                <div class="form-group">
+                                    <label for="max_capacity">Maximum Capacity *</label>
+                                    <input type="number" id="max_capacity" name="max_capacity" min="1"
+                                        value="<%= event.max_capacity %>" placeholder="e.g. 50" required>
+                                    <span class="helper">
+                                        The maximum number of students who can register.
+                                        This should not exceed the venue capacity.
+                                    </span>
+                                </div>
+
+                            </div>
+
+                            <div class="form-actions">
+                                <a href="/events" class="button-link btn-outline">
+                                    Cancel
+                                </a>
+
+                                <button type="submit" class="btn-blue">
+                                    Save Changes
+                                </button>
+                            </div>
+
+                        </form>
+
+                        <a href="/events" class="back-link">
+                            ← Back to Events
+                        </a>
+
+            </section>
+
+        </div>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const startDay = document.getElementById('start_day');
+                const startHour = document.getElementById('start_hour');
+                const startMin = document.getElementById('start_minute');
+
+                const endDay = document.getElementById('end_day');
+                const endHour = document.getElementById('end_hour');
+                const endMin = document.getElementById('end_minute');
+
+                const hiddenStart = document.getElementById('start_date');
+                const hiddenEnd = document.getElementById('end_date');
+                const form = document.querySelector('form');
+
+                // 1. Populate Hours from 00 to 23
+                for (let h = 0; h < 24; h++) {
+                    const val = String(h).padStart(2, '0');
+                    startHour.add(new Option(val, val));
+                    endHour.add(new Option(val, val));
+                }
+
+                // 2. Populate Minutes from 00 to 59 (Handles exact minutes like :14 or :20)
+                for (let m = 0; m < 60; m++) {
+                    const val = String(m).padStart(2, '0');
+                    startMin.add(new Option(val, val));
+                    endMin.add(new Option(val, val));
+                }
+
+                // 3. Pre-populate with the event's EXISTING Start Date & Time
+                if (hiddenStart.value && hiddenStart.value.includes('T')) {
+                    const [datePart, timePart] = hiddenStart.value.split('T');
+                    startDay.value = datePart;
+                    const [h, m] = timePart.split(':');
+                    startHour.value = h;
+                    startMin.value = m;
+                }
+
+                // 4. Pre-populate with the event's EXISTING End Date & Time
+                if (hiddenEnd.value && hiddenEnd.value.includes('T')) {
+                    const [datePart, timePart] = hiddenEnd.value.split('T');
+                    endDay.value = datePart;
+                    const [h, m] = timePart.split(':');
+                    endHour.value = h;
+                    endMin.value = m;
+                }
+
+                // 5. When form submits, join Date + 24-hr Time into 'YYYY-MM-DDTHH:mm'
+                form.addEventListener('submit', () => {
+                    hiddenStart.value = `${startDay.value}T${startHour.value}:${startMin.value}`;
+                    hiddenEnd.value = `${endDay.value}T${endHour.value}:${endMin.value}`;
+                });
+            });
+        </script>
+    </body>
+
+    </html>

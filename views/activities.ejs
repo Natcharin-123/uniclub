@@ -1,0 +1,542 @@
+<%# views/activities.ejs %>
+  <!DOCTYPE html>
+  <html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Activities - UniClub</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #f4f6f9;
+        color: #222;
+      }
+
+      .container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 25px 20px;
+      }
+
+      /* Hero Banner */
+      .hero-banner {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 16px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 15px rgba(30, 60, 114, 0.2);
+      }
+
+      .hero-banner h1 {
+        margin: 0 0 8px 0;
+        font-size: 28px;
+      }
+
+      .hero-banner p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 15px;
+      }
+
+      /* Section Panels matching admin-users */
+      .panel {
+        background: white;
+        padding: 25px;
+        margin-bottom: 25px;
+        border-radius: 14px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      }
+
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .panel-header h2 {
+        margin: 0;
+        color: #1a2b49;
+        font-size: 19px;
+      }
+
+      /* Count Pills */
+      .pill-count {
+        background: #e0f2fe;
+        color: #0284c7;
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 13px;
+      }
+
+      .pill-count-muted {
+        background: #f1f5f9;
+        color: #475569;
+      }
+
+      /* Table styling matching admin-users */
+      .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 850px;
+      }
+
+      thead {
+        background: #f8fafc;
+      }
+
+      th {
+        padding: 13px 16px;
+        text-align: left;
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #64748b;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid #edf0f4;
+      }
+
+      td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #edf0f4;
+        font-size: 14px;
+        vertical-align: middle;
+      }
+
+      tbody tr:hover {
+        background: #f8fafc;
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .badge-approved,
+      .badge-registered {
+        background: #e5f5eb;
+        color: #208249;
+      }
+
+      .badge-pending {
+        background: #fff0dc;
+        color: #a76510;
+      }
+
+      .badge-resigned,
+      .badge-cancelled,
+      .badge-rejected {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .badge-attended,
+      .badge-completed,
+      .badge-ongoing {
+        background: #e0f2fe;
+        color: #0369a1;
+      }
+
+      /* Role Badges */
+      .role-badge {
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .role-manager {
+        background: #e0f2fe;
+        color: #0369a1;
+      }
+
+      .role-student {
+        background: #f1f5f9;
+        color: #475569;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        transition: opacity 0.2s;
+      }
+
+      .btn:hover {
+        opacity: 0.9;
+      }
+
+      .btn-primary {
+        background: #0284c7;
+        color: white;
+      }
+
+      .btn-danger {
+        background: #dc2626;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 6px;
+      }
+
+      /* Empty States */
+      .empty-card {
+        text-align: center;
+        padding: 35px 20px;
+        color: #64748b;
+      }
+
+      .empty-card p {
+        margin: 0 0 15px 0;
+        font-size: 15px;
+      }
+
+      .empty-text {
+        color: #94a3b8;
+        font-style: italic;
+        margin: 10px 0;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <!-- Navbar -->
+      <%- include('partial/navbar') %>
+
+        <!-- Hero Header -->
+        <div class="hero-banner">
+          <h1>My Campus Activities</h1>
+          <p>Manage your club memberships, view your resignation records, and track upcoming and past event
+            reservations.</p>
+        </div>
+
+        <% 
+  // 1. Separate Clubs: Active/Pending vs Resigned
+  const activeClubs = enrolledClubs.filter(c =>
+    c.membership_status === 'Approved' || c.membership_status === 'Pending'
+  );
+  const resignedClubs = enrolledClubs.filter(c => c.membership_status === 'Resigned');
+
+  // 2. Separate Events: Active/Ongoing/Upcoming Bookings vs Past/Finished Events
+  const now = new Date();
+  const upcomingBookings = registeredEvents.filter(r =>
+    r.reg_status === 'Registered' &&
+    r.event_status !== 'Completed' &&
+    new Date(r.end_date) > now
+  );
+
+  const pastBookings = registeredEvents.filter(r =>
+    r.reg_status !== 'Cancelled' &&
+    (r.reg_status === 'Attended' ||
+    r.event_status === 'Completed' ||
+    new Date(r.end_date) <= now)
+  );
+%>
+
+            <!-- ========================================== -->
+            <!-- BOX 1: ACTIVE / PENDING ENROLLED CLUBS     -->
+            <!-- ========================================== -->
+            <section class="panel" style="border-left: 5px solid #0284c7;">
+              <div class="panel-header">
+                <div>
+                  <h2>🟢 My Enrolled Clubs</h2>
+                  <small style="color: #64748b;">Clubs you are actively enrolled in or awaiting approval</small>
+                </div>
+                <span class="pill-count">
+                  <%= activeClubs.length %> Active
+                </span>
+              </div>
+
+              <% if (activeClubs.length===0) { %>
+                <div class="empty-card">
+                  <p>You haven't joined or applied to any clubs yet.</p>
+                  <a href="/clubs" class="btn btn-primary">Browse Clubs →</a>
+                </div>
+                <% } else { %>
+                  <div class="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Club Name</th>
+                          <th>Description</th>
+                          <th>Your Role</th>
+                          <th>Membership Status</th>
+                          <th>Join Date</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <% activeClubs.forEach(c=> { %>
+                          <tr>
+                            <td><strong style="color: #0284c7;">
+                                <%= c.club_name %>
+                              </strong></td>
+                            <td style="color: #475569; max-width: 300px;">
+                              <%= c.description || '-' %>
+                            </td>
+                            <td>
+                              <% if (c.membership_status==='Pending' ) { %>
+                                <span style="color: #94a3b8;">-</span>
+                                <% } else if (Number(c.manager_id)===Number(user.user_id)) { %>
+                                  <span class="role-badge role-manager">Manager</span>
+                                  <% } else { %>
+                                    <span class="role-badge role-student">Student</span>
+                                    <% } %>
+                            </td>
+                            <td>
+                              <span class="badge badge-<%= (c.membership_status || '').toLowerCase() %>">
+                                <%= c.membership_status %>
+                              </span>
+                            </td>
+                            <td>
+                              <%= c.join_date ? formatDate(c.join_date) : '-' %>
+                            </td>
+                            <td>
+  <% if (c.membership_status === 'Pending') { %>
+    <form action="/clubs/<%= c.club_id %>/cancel-join" method="POST" style="margin: 0;"
+          onsubmit="return confirm('Withdraw your request to join this club?');">
+      <button type="submit" class="btn btn-danger" style="background: #ef4444; padding: 6px 12px; font-size: 12px;">
+        Cancel Request
+      </button>
+    </form>
+  <% } else if (Number(c.manager_id) !== Number(user.user_id) && c.membership_status === 'Approved') { %>
+    <form action="/clubs/<%= c.club_id %>/resign" method="POST" style="margin: 0;"
+          onsubmit="return confirm('Are you sure you want to leave this club?');">
+      <button type="submit" class="btn btn-danger">Leave Club</button>
+    </form>
+  <% } else { %>
+    <span style="color: #94a3b8;">-</span>
+  <% } %>
+</td>
+                          </tr>
+                          <% }); %>
+                      </tbody>
+                    </table>
+                  </div>
+                  <% } %>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- BOX 2: RESIGNED CLUBS HISTORY             -->
+            <!-- ========================================== -->
+            <section class="panel" style="border-left: 5px solid #ef4444;">
+              <div class="panel-header">
+                <div>
+                  <h2>🟠 Resigned Clubs History</h2>
+                  <small style="color: #64748b;">Clubs you have previously left</small>
+                </div>
+                <span class="pill-count pill-count-muted">
+                  <%= resignedClubs.length %> Resigned
+                </span>
+              </div>
+
+              <% if (resignedClubs.length===0) { %>
+                <p class="empty-text">No resignation history found.</p>
+                <% } else { %>
+                  <div class="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Club Name</th>
+                          <th>Description</th>
+                          <th>Join Date</th>
+                          <th>Resign Date</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <% resignedClubs.forEach(c=> { %>
+                          <tr>
+                            <td><strong style="color: #1e293b;">
+                                <%= c.club_name %>
+                              </strong></td>
+                            <td style="color: #475569; max-width: 300px;">
+                              <%= c.description || '-' %>
+                            </td>
+                            <td>
+                              <%= c.join_date ? formatDate(c.join_date) : '-' %>
+                            </td>
+                            <td><strong style="color: #991b1b;">
+                                <%= c.resign_date ? formatDate(c.resign_date) : '-' %>
+                              </strong></td>
+                            <td>
+                              <span class="badge badge-resigned">Resigned</span>
+                            </td>
+                          </tr>
+                          <% }); %>
+                      </tbody>
+                    </table>
+                  </div>
+                  <% } %>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- BOX 3: UPCOMING BOOKED EVENTS             -->
+            <!-- ========================================== -->
+            <section class="panel" style="border-left: 5px solid #10b981;">
+              <div class="panel-header">
+                <div>
+                  <h2>🎟️ Upcoming Booked Events</h2>
+                  <small style="color: #64748b;">Active event reservations for activities that haven't concluded
+                    yet</small>
+                </div>
+                <span class="pill-count">
+                  <%= upcomingBookings.length %> Upcoming
+                </span>
+              </div>
+
+              <% if (upcomingBookings.length===0) { %>
+                <div class="empty-card">
+                  <p>You have no active upcoming event reservations.</p>
+                  <a href="/events" class="btn btn-primary">Explore Events →</a>
+                </div>
+                <% } else { %>
+                  <div class="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Event Title</th>
+                          <th>Host Club</th>
+                          <th>Venue / Location</th>
+                          <th>Start Date & Time</th>
+                          <th>Booking Status</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <% upcomingBookings.forEach(r=> { %>
+                          <tr>
+                            <td><strong style="color: #0284c7;">
+                                <%= r.title %>
+                              </strong></td>
+                            <td>
+                              <%= r.club_name %>
+                            </td>
+                            <td style="color: #475569;">
+                              <%= [r.building, r.room_name].filter(Boolean).join(' - ') || ' -' %>
+                            </td>
+                            <td>
+                              <%= new Date(r.start_date).toLocaleString('en-GB', { day: '2-digit' , month: 'short' ,
+                                year: 'numeric' , hour: '2-digit' , minute: '2-digit' }) %>
+                            </td>
+                            <td>
+                              <% if (r.event_status==='Ongoing' || (new Date(r.start_date) <=now && new
+                                Date(r.end_date)> now)) { %>
+                                <span class="badge badge-ongoing">Live / Ongoing</span>
+                                <% } else { %>
+                                  <span class="badge badge-registered">Registered</span>
+                                  <% } %>
+                            </td>
+                            <td>
+                              <% if (r.event_status==='Ongoing' || new Date(r.start_date) <=now) { %>
+                                <span style="color: #64748b; font-size: 13px; font-style: italic;">Event in
+                                  progress</span>
+                                <% } else { %>
+                                  <form action="/events/<%= r.event_id %>/cancel" method="POST" style="margin: 0;"
+                                    onsubmit="return confirm('Cancel this event seat reservation?');">
+                                    <button type="submit" class="btn btn-danger">Cancel Seat</button>
+                                  </form>
+                                  <% } %>
+                            </td>
+                          </tr>
+                          <% }); %>
+                      </tbody>
+                    </table>
+                  </div>
+                  <% } %>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- BOX 4: PAST & FINISHED EVENTS HISTORY     -->
+            <!-- ========================================== -->
+            <section class="panel" style="border-left: 5px solid #64748b;">
+              <div class="panel-header">
+                <div>
+                  <h2>🏁 Past / Finished Events History</h2>
+                  <small style="color: #64748b;">Events that have finished or completed in the past</small>
+                </div>
+                <span class="pill-count pill-count-muted">
+                  <%= pastBookings.length %> Past
+                </span>
+              </div>
+
+              <% if (pastBookings.length===0) { %>
+                <p class="empty-text">No completed event history found.</p>
+                <% } else { %>
+                  <div class="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Event Title</th>
+                          <th>Host Club</th>
+                          <th>Venue</th>
+                          <th>Start Date</th>
+                          <th>Finished Date</th>
+                          <th>Participation Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <% pastBookings.forEach(r=> { %>
+                          <tr>
+                            <td><strong style="color: #1e293b;">
+                                <%= r.title %>
+                              </strong></td>
+                            <td>
+                              <%= r.club_name %>
+                            </td>
+                            <td style="color: #475569;">
+                              <%= [r.building, r.room_name].filter(Boolean).join(' - ') || ' -' %>
+                            </td>
+                            <td><%= new Date(r.start_date).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %></td>
+                            <td>
+                              <%= new Date(r.end_date || r.start_date).toLocaleString('en-GB', { day: '2-digit' ,
+                                month: 'short' , year: 'numeric' , hour: '2-digit' , minute: '2-digit' }) %>
+                            </td>
+                            <td>
+                              <% if (r.reg_status === 'Cancelled') { %>
+  <span class="badge badge-cancelled">Cancelled</span>
+<% } else if (r.reg_status === 'Attended') { %>
+  <span class="badge badge-attended">Attended</span>
+<% } else if (r.event_status === 'Ongoing') { %>
+  <span class="badge badge-ongoing">Ongoing</span>
+<% } else { %>
+  <span class="badge badge-registered">Finished</span>
+<% } %>
+                            </td>
+                          </tr>
+                          <% }); %>
+                      </tbody>
+                    </table>
+                  </div>
+                  <% } %>
+            </section>
+
+    </div>
+  </body>
+
+  </html>

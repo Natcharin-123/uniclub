@@ -1,0 +1,125 @@
+<%# views\error.ejs %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operation Notice | UniClub</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #f2f5fa;
+            color: #263750;
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+        }
+
+        .error-card {
+            width: 100%;
+            max-width: 560px;
+            background: white;
+            border-radius: 18px;
+            padding: 45px 32px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(30, 60, 100, 0.08);
+        }
+
+        .brand {
+            color: #24477f;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 28px;
+        }
+
+        .icon {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 22px;
+            border-radius: 50%;
+            background: #fff0f1;
+            color: #d63848;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        h1 {
+            color: #24477f;
+            font-size: 30px;
+            margin-bottom: 14px;
+        }
+
+        .message {
+            color: #66758a;
+            line-height: 1.7;
+            margin-bottom: 28px;
+            overflow-wrap: anywhere;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 24px;
+            border-radius: 8px;
+            background: #1976d2;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #145eaa;
+        }
+
+        .secondary-link {
+            display: block;
+            margin-top: 20px;
+            color: #66758a;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="error-card">
+
+            <div class="brand">
+                🎓 SIIT TU CLUBS & EVENTS
+            </div>
+
+            <div class="icon">!</div>
+
+            <h1>Operation Notice</h1>
+
+            <p class="message">
+                <%= message %>
+            </p>
+
+            <a href="/dashboard" class="btn">
+                ← Back to Dashboard
+            </a>
+
+            <a href="/auth/logout" class="secondary-link">
+                Log Out
+            </a>
+
+        </div>
+    </div>
+</body>
+</html>

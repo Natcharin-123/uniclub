@@ -1,0 +1,157 @@
+<%# views\partial\navbar.ejs %>
+
+<style>
+    .navbar-siit {
+        background: #ffffff;
+        padding: 14px 28px;
+        border-radius: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        margin-bottom: 25px;
+    }
+
+    .nav-brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .brand-title {
+        font-size: 20px;
+        font-weight: 800;
+        color: #1e3a8a;
+    }
+
+    .brand-sub {
+        font-size: 11px;
+        color: #64748b;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+
+    .nav-menu {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .nav-item {
+        color: #334155;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 15px;
+        padding: 6px 14px;
+        border-radius: 8px;
+        transition: 0.2s;
+    }
+
+    .nav-item:hover {
+        color: #0284c7;
+    }
+
+    /* Active blue pill */
+    .nav-item.active {
+        background-color: #e0f2fe !important;
+        color: #0284c7 !important;
+    }
+
+    .btn-admin-console {
+        background: #dc2626;
+        color: #ffffff !important;
+        font-weight: 700;
+        padding: 8px 18px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+    }
+
+    .btn-admin-console:hover {
+        background: #b91c1c;
+    }
+
+    .btn-logout {
+        color: #dc2626 !important;
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 15px;
+        margin-left: 5px;
+    }
+
+    .btn-logout:hover {
+        text-decoration: underline;
+    }
+
+    .nav-user {
+        font-size: 14px;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .nav-user span {
+        color: #64748b;
+        font-weight: 500;
+    }
+</style>
+
+<nav class="navbar-siit">
+    <a href="/dashboard" class="nav-brand">
+        <span style="font-size: 22px;">🎓</span>
+        <span class="brand-title">SIIT TU</span>
+        <span class="brand-sub">CLUBS & EVENTS</span>
+    </a>
+
+    <div class="nav-menu">
+        <a href="/dashboard" class="nav-item" id="nav-dashboard">Dashboard</a>
+        <a href="/clubs" class="nav-item" id="nav-clubs">Clubs</a>
+        <a href="/events" class="nav-item" id="nav-events">Events</a>
+        <!-- Only show My Activities for Students and Managers -->
+        <% if (!currentUser || currentUser.role !=='Admin' ) { %>
+            <a href="/activities" class="nav-item" id="nav-activities">My Activities</a>
+            <% } %>
+
+                <!-- Admin Console Pill (Only visible for Admins) -->
+                <% if (currentUser && currentUser.role==='Admin' ) { %>
+                    <a href="/admin" class="btn-admin-console">⚙️ Admin Console</a>
+                    <% } %>
+
+                        <% if (currentUser) { %>
+                            <a href="/auth/logout" class="btn-logout">Log Out</a>
+                            <% } else { %>
+                                <a href="/auth/login" class="nav-item">Log In</a>
+                                <% } %>
+    </div>
+
+    <div class="nav-user">
+        <% if (currentUser) { %>
+            <%= currentUser.username %> <span>(<%= currentUser.role %>)</span>
+                <% } else { %>
+                    <span>Guest</span>
+                    <% } %>
+    </div>
+</nav>
+
+<!-- Auto-Highlight Script: Automatically highlights whichever page you are on -->
+<script>
+    (function () {
+        const path = window.location.pathname;
+        const navItems = document.querySelectorAll('.nav-menu .nav-item');
+
+        navItems.forEach(item => item.classList.remove('active'));
+
+        if (path.startsWith('/clubs')) {
+            document.getElementById('nav-clubs')?.classList.add('active');
+        } else if (path.startsWith('/events')) {
+            document.getElementById('nav-events')?.classList.add('active');
+        } else if (path.startsWith('/activities')) {
+            document.getElementById('nav-activities')?.classList.add('active');
+        } else if (path === '/' || path.startsWith('/dashboard')) {
+            document.getElementById('nav-dashboard')?.classList.add('active');
+        }
+    })();
+</script>

@@ -1,0 +1,841 @@
+<!-- views\admin-dashboard.ejs -->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniClub - Admin Console</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px 40px;
+            background: #f4f6f9;
+            color: #222;
+        }
+
+        .kpi-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .kpi-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            flex: 1;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .kpi-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #6c757d;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-num {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+
+        /* 1. Upper Navbar matching Screenshot */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            padding: 14px 28px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: 800;
+            color: #1e3a8a;
+        }
+
+        .nav-brand small {
+            font-size: 11px;
+            color: #64748b;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .nav-item {
+            color: #334155;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 6px 14px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .nav-item:hover {
+            color: #0284c7;
+        }
+
+        .nav-item.active {
+            background-color: #e0f2fe;
+            color: #0284c7;
+        }
+
+        .btn-admin-console {
+            background: #dc2626;
+            color: #ffffff !important;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+        }
+
+        .btn-admin-console:hover {
+            background: #b91c1c;
+        }
+
+        .btn-logout {
+            color: #dc2626 !important;
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .btn-logout:hover {
+            text-decoration: underline;
+        }
+
+        .nav-user {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .nav-user span {
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* 2. Panels and Content */
+        .section-box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        h2,
+        h3 {
+            margin-top: 0;
+            color: #1a2b49;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #edf2f7;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        /* Ongoing: Active Cyan/Blue */
+        .status-ongoing {
+            background: #e0f2fe !important;
+            color: #0369a1 !important;
+            border: 1px solid #bae6fd;
+        }
+
+        /* Completed: Subdued Gray */
+        .status-completed {
+            background: #f1f5f9 !important;
+            color: #475569 !important;
+        }
+
+        th {
+            background: #f8f9fa;
+            color: #6c757d;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        tbody tr:hover {
+            background: #fafbfd;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-approve {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-suspend {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        /* Color rules */
+        .status-ongoing {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .status-upcoming,
+        .status-full,
+        .status-approved {
+            background: #e5f5eb;
+            color: #208249;
+        }
+
+        .status-rejected,
+        .status-cancelled,
+        .status-suspended {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-completed {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .status-pending {
+            background: #fff0dc;
+            color: #a76510;
+        }
+
+        .role-badge {
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .role-Admin {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .role-Manager {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .role-Student {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .kpi-item {
+            background: #e8f0fe;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .kpi-val {
+            font-size: 26px;
+            font-weight: bold;
+            color: #1a73e8;
+            margin-top: 5px;
+        }
+
+        .form-inline {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        input,
+        select {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Upper Navbar (Matches Screenshot) -->
+    <%- include('partial/navbar') %>
+
+        <!-- Admin KPI Bar -->
+        <div class="kpi-bar" style="grid-template-columns: repeat(5, 1fr);">
+            <div class="kpi-card">
+                <div class="kpi-title">TOTAL CLUBS</div>
+                <div class="kpi-num" style="color: #2563eb;">
+                    <%= kpis.total_clubs %>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">PENDING CLUBS</div>
+                <div class="kpi-num" style="color: #16a34a;">
+                    <%= kpis.pending_clubs %>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">UPCOMING EVENTS</div>
+                <div class="kpi-num" style="color: #2563eb;">
+                    <%= kpis.upcoming_events %>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">PENDING EVENTS</div>
+                <div class="kpi-num" style="color: #d97706;">
+                    <%= kpis.pending_events || 0 %>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">TOTAL USERS</div>
+                <div class="kpi-num" style="color: #ea580c;">
+                    <%= kpis.total_users %>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. Stored Procedure Analytics Report (Crash-Proof) -->
+        <div class="section-box" style="border-left: 5px solid #1a73e8;">
+            <h3>📊 Club Performance Report (Stored Procedure)</h3>
+            <form action="" method="GET" class="form-inline" id="reportForm">
+                <label><strong>Select Club:</strong></label>
+                <select id="clubSelector" onchange="if(this.value) window.location.href='/admin/report/' + this.value;">
+                    <option value="">-- Choose a Club --</option>
+                    <% if (typeof clubs !=='undefined' && clubs) { %>
+                        <% clubs.forEach(c=> { %>
+                            <option value="<%= c.club_id %>" <%=(typeof selectedClubId !=='undefined' &&
+                                selectedClubId==c.club_id) ? 'selected' : '' %>>
+                                <%= c.club_name %>
+                            </option>
+                            <% }) %>
+                                <% } %>
+                </select>
+            </form>
+
+            <% if (typeof report !=='undefined' && report) { %>
+                <!-- 4 KPI Cards in a row -->
+                <div class="kpi-grid"
+                    style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-top: 15px;">
+                    <div class="kpi-item">
+                        <div>Active Members</div>
+                        <div class="kpi-val">
+                            <%= report.active_members || 0 %>
+                        </div>
+                    </div>
+                    <div class="kpi-item">
+                        <div>Total Events Held</div>
+                        <div class="kpi-val">
+                            <%= report.total_events || 0 %>
+                        </div>
+                    </div>
+                    <div class="kpi-item">
+                        <div>Total Attendees</div>
+                        <div class="kpi-val">
+                            <%= report.total_attendees || 0 %>
+                        </div>
+                    </div>
+                    <div class="kpi-item">
+                        <div>Capacity Utilization Rate</div>
+                        <div class="kpi-val">
+                            <%= report.utilization_rate || 0 %>%
+                        </div>
+                    </div>
+                </div> <!-- CLOSED KPI GRID HERE -->
+
+                <!-- Finished Events Breakdown Table (Full 100% Width Below the Cards) -->
+                <% if (typeof finishedEvents !=='undefined' && finishedEvents.length> 0) { %>
+                    <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #e2e8f0; width: 100%;">
+                        <h4 style="margin: 0 0 12px 0; color: #1e3a8a; font-size: 16px;">
+                            📋 Finished Events Breakdown & Attendance Verification
+                        </h4>
+                        <div style="width: 100%; overflow-x: auto;">
+                            <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                                <thead>
+                                    <tr style="background: #f1f5f9;">
+                                        <th style="padding: 10px; font-size: 12px; text-align: left;">Finished Event
+                                        </th>
+                                        <th style="padding: 10px; font-size: 12px; text-align: left;">Venue Used</th>
+                                        <th style="padding: 10px; font-size: 12px; text-align: center;">Venue Capacity
+                                        </th>
+                                        <th style="padding: 10px; font-size: 12px; text-align: center;">Event Aim
+                                            Capacity</th>
+                                        <th style="padding: 10px; font-size: 12px; text-align: center;">Actual
+                                            Attendance</th>
+                                        <th style="padding: 10px; font-size: 12px; text-align: center;">Turnout Rate
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% finishedEvents.forEach(ev=> { %>
+                                        <% const pct=ev.venue_capacity> 0 ? Math.round((ev.total_attendance /
+                                            ev.venue_capacity) * 100) : 0; %>
+                                            <tr style="border-bottom: 1px solid #edf2f7;">
+                                                <td style="padding: 12px 10px;"><strong>
+                                                        <%= ev.title %>
+                                                    </strong></td>
+                                                <td style="padding: 12px 10px; color: #475569;">
+                                                    <%= ev.building %> - <%= ev.room_name %>
+                                                </td>
+                                                <td style="padding: 12px 10px; text-align: center;">
+                                                    <%= ev.venue_capacity %> seats
+                                                </td>
+                                                <td style="padding: 12px 10px; text-align: center;">
+                                                    <%= ev.Aimed_capacity %>
+                                                </td>
+                                                <td style="padding: 12px 10px; text-align: center;"><strong
+                                                        style="color: #0284c7;">
+                                                        <%= ev.total_attendance %> attendees
+                                                    </strong></td>
+                                                <td style="padding: 12px 10px; text-align: center;">
+                                                    <span
+                                                        style="background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 12px; font-weight: bold; font-size: 12px;">
+                                                        <%= pct %>%
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                            <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <% } else { %>
+                        <p style="color: #64748b; font-size: 13px; font-style: italic; margin-top: 15px;">
+                            No finished events recorded for this club yet.
+                        </p>
+                        <% } %>
+                            <% } %>
+
+        </div>
+
+        <!-- 2. Users Overview Panel (Top 5 users by username) -->
+        <div class="section-box">
+            <div class="section-header">
+                <h3 style="margin: 0;">👥 Registered Users Overview (Top 5 by Username)</h3>
+                <a href="/admin/users" class="btn btn-primary" style="padding: 8px 16px;">View All Users &
+                    Managers
+                    →</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>Student ID</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% const userPreviews=(typeof previewUsers !=='undefined' && previewUsers) ? previewUsers : []; %>
+                        <% if (userPreviews.length===0) { %>
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: #6c757d; padding: 15px;">No
+                                    users
+                                    found.
+                                </td>
+                            </tr>
+                            <% } else { %>
+                                <% userPreviews.forEach(u=> { %>
+                                    <tr>
+                                        <td><strong>
+                                                <%= u.username %>
+                                            </strong></td>
+                                        <td>
+                                            <%= u.full_name %>
+                                        </td>
+                                        <td>
+                                            <%= u.student_id || '-' %>
+                                        </td>
+                                        <td>
+                                            <%= u.email %>
+                                        </td>
+                                        <td><span class="role-badge role-<%= u.role %>">
+                                                <%= u.role %>
+                                            </span></td>
+                                    </tr>
+                                    <% }); %>
+                                        <% } %>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 3. Manage Clubs Table (With Remove & Appoint Manager) -->
+        <div class="section-box">
+            <div class="section-header">
+                <h3 style="margin: 0;">🏛️ Manage Campus Clubs (Top 5 Overview)</h3>
+                <a href="/admin/clubs" class="btn btn-primary" style="padding: 8px 16px;">View All Clubs →</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Club Name</th>
+                        <th>Status</th>
+                        <th>Approval Actions</th>
+                        <th>Current Manager</th>
+                        <th>Manager Assignment Controls</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (typeof clubs !=='undefined' && clubs) { %>
+                        <% clubs.forEach(c=> { %>
+                            <tr>
+                                <td>#<%= c.club_id %>
+                                </td>
+                                <td>
+                                    <strong>
+                                        <%= c.club_name %>
+                                    </strong>
+                                    <div style="font-size: 12px; color: #6c757d;">
+                                        <%= c.description || 'No description' %>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-<%= c.status.toLowerCase() %>">
+                                        <%= c.status %>
+                                    </span>
+                                </td>
+                                <td>
+                <!-- 1. For PENDING clubs: Show Approve and Reject -->
+                <% if (c.status === 'Pending') { %>
+                  <form action="/admin/clubs/<%= c.club_id %>/status" method="POST" style="display:inline;">
+                    <input type="hidden" name="status" value="Approved">
+                    <button type="submit" class="btn btn-approve">Approve</button>
+                  </form>
+                  <form action="/admin/clubs/<%= c.club_id %>/status" method="POST" style="display:inline;" onsubmit="return confirm('Reject this club proposal?');">
+                    <input type="hidden" name="status" value="Rejected">
+                    <button type="submit" class="btn btn-danger">Reject</button>
+                  </form>
+                <% } %>
+
+                <!-- 2. For APPROVED clubs: Show Suspend button -->
+                <% if (c.status === 'Approved') { %>
+                  <form action="/admin/clubs/<%= c.club_id %>/status" method="POST" style="display:inline;" onsubmit="return confirm('Suspend this club?');">
+                    <input type="hidden" name="status" value="Suspended">
+                    <button type="submit" class="btn btn-suspend">Suspend</button>
+                  </form>
+                <% } %>
+
+                <!-- 3. For SUSPENDED clubs: Show Reactivate (Approve) button -->
+                <% if (c.status === 'Suspended') { %>
+                  <form action="/admin/clubs/<%= c.club_id %>/status" method="POST" style="display:inline;">
+                    <input type="hidden" name="status" value="Approved">
+                    <button type="submit" class="btn btn-approve">Reactivate</button>
+                  </form>
+                <% } %>
+
+                <!-- 4. DELETE BUTTON: Show on any status other than Approved and Pending -->
+                <% if (c.status !== 'Approved' && c.status !== 'Pending') { %>
+                  <form action="/admin/clubs/<%= c.club_id %>/delete" method="POST" style="display:inline;" onsubmit="return confirm('Permanently delete this club?');">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                  </form>
+                <% } %>
+              </td>
+                                </td>
+                                <td>
+                                    <% if (c.manager_id) { %>
+                                        <strong>
+                                            <%= c.manager_name || 'User #' + c.manager_id %>
+                                        </strong>
+                                        <% } else { %>
+                                            <span style="color: #94a3b8; font-style: italic;">No Manager
+                                                Assigned</span>
+                                            <% } %>
+                                </td>
+                                <td>
+                                    <% if (c.manager_id) { %>
+                                        <!-- Remove Manager Button -->
+                                        <form action="/admin/clubs/<%= c.club_id %>/remove-manager" method="POST"
+                                            onsubmit="return confirm('Remove <%= c.manager_name %> as manager? They will remain an approved student member of the club.');"
+                                            style="display:inline;">
+                                            <button type="submit" class="btn btn-danger">Remove Manager</button>
+                                        </form>
+                                        <% } else { %>
+                                            <!-- Appoint Enrolled Student as Manager -->
+                                            <% const eligible=(typeof clubMembers !=='undefined' && clubMembers) ?
+                                                clubMembers.filter(m=> m.club_id === c.club_id)
+                                                : [];
+                                                %>
+                                                <% if (eligible.length> 0) { %>
+                                                    <form action="/admin/clubs/<%= c.club_id %>/appoint-manager"
+                                                        method="POST" class="form-inline" style="margin: 0;">
+                                                        <select name="user_id" required
+                                                            style="padding: 5px; font-size: 12px;">
+                                                            <option value="">-- Appoint Member --</option>
+                                                            <% eligible.forEach(member=> { %>
+                                                                <option value="<%= member.user_id %>">
+                                                                    <%= member.full_name %> (<%= member.student_id
+                                                                            || 'ID: ' + member.user_id %>)
+                                                                </option>
+                                                                <% }); %>
+                                                        </select>
+                                                        <button type="submit" class="btn btn-primary"
+                                                            style="padding: 5px 10px; font-size: 12px;">Appoint</button>
+                                                    </form>
+                                                    <% } else { %>
+                                                        <span style="font-size: 12px; color: #94a3b8;">No
+                                                            enrolled
+                                                            members</span>
+                                                        <% } %>
+                                                            <% } %>
+                                </td>
+                            </tr>
+                            <% }) %>
+                                <% } %>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 5. Manage Events & Approval Panel -->
+        <div class="section-box">
+            <div class="section-header">
+                <h3 style="margin: 0;">📅 Manage Campus Events & Approvals (Top 5 Overview)</h3>
+                <a href="/admin/events" class="btn btn-primary" style="padding: 8px 16px;">View All Events →</a>
+            </div>
+            <table>
+                <!-- Existing Events Table code here -->
+                <thead>
+                    <tr>
+                        <th>Event Title</th>
+                        <th>Host Club</th>
+                        <th>Venue</th>
+                        <th>Start Date & Time</th>
+                        <th>End Date & Time</th>
+                        <th>Capacity</th>
+                        <th>Status</th>
+                        <th>Admin Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (typeof adminEvents !=='undefined' && adminEvents.length> 0) { %>
+                        <% adminEvents.forEach(e=> { %>
+                            <tr>
+                                <td><strong>
+                                        <%= e.title %>
+                                    </strong></td>
+                                <td>
+                                    <%= e.club_name %>
+                                </td>
+                                <td>
+                                    <%= e.building %> - <%= e.room_name %>
+                                </td>
+                                <td>
+                                    <%= new Date(e.start_date).toLocaleString('en-GB', { day: '2-digit' , month: 'short'
+                                        , year: 'numeric' , hour: '2-digit' , minute: '2-digit' }) %>
+                                </td>
+                                <td>
+                                    <%= new Date(e.end_date).toLocaleString('en-GB', { day: '2-digit' , month: 'short' ,
+                                        year: 'numeric' , hour: '2-digit' , minute: '2-digit' }) %>
+                                </td>
+                                <td>
+                                    <%= e.current_attendees %> / <%= e.max_capacity %>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-<%= e.status.toLowerCase() %>">
+                                        <%= e.status %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <% if (e.status==='Pending' ) { %>
+                                        <form action="/admin/events/<%= e.event_id %>/status" method="POST"
+                                            style="display:inline;">
+                                            <input type="hidden" name="status" value="Upcoming">
+                                            <button type="submit" class="btn btn-approve">Approve</button>
+                                        </form>
+                                        <form action="/admin/events/<%= e.event_id %>/status" method="POST"
+                                            style="display:inline;"
+                                            onsubmit="return confirm('Reject this event proposal?');">
+                                            <input type="hidden" name="status" value="Rejected">
+                                            <button type="submit" class="btn btn-danger">Reject</button>
+                                        </form>
+                                        <% } else if (['Upcoming', 'Ongoing' , 'Full' ].includes(e.status)) { %>
+                                            <form action="/admin/events/<%= e.event_id %>/status" method="POST"
+                                                style="display:inline;"
+                                                onsubmit="return confirm('Cancel this event?');">
+                                                <input type="hidden" name="status" value="Cancelled">
+                                                <button type="submit" class="btn btn-suspend">Cancel</button>
+                                            </form>
+                                            <% } %>
+
+                                                <!-- PASTE HERE: Delete Button -->
+                                                <% if (!['Upcoming', 'Full' , 'Pending' , 'Ongoing'
+                                                    ].includes(e.status)) { %>
+                                                    <form action="/admin/events/<%= e.event_id %>/delete" method="POST"
+                                                        style="display:inline;"
+                                                        onsubmit="return confirm('Permanently delete this event?');">
+                                                        <button type="submit" class="btn btn-danger">Delete</button>
+                                                    </form>
+                                                    <% } %>
+                                </td>
+                            </tr>
+                            <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="8" style="text-align: center; color: #6c757d; padding: 15px;">No
+                                            events found.</td>
+                                    </tr>
+                                    <% } %>
+                </tbody>
+            </table>
+        </div>
+        <!-- 6. Manage Venues & Capacity -->
+        <div class="section-box">
+            <div class="section-header">
+                <h3 style="margin: 0;">📍 Manage Campus Venues & Room Limits (Top 5 Overview)</h3>
+                <a href="/admin/venues" class="btn btn-primary" style="padding: 8px 16px;">View All Venues →</a>
+            </div>
+            <table>
+                <!-- Existing Venues Table code here -->
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Building</th>
+                        <th>Room Name</th>
+                        <th>Max Capacity</th>
+                        <th>Update Capacity</th>
+                        <th>Admin Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (typeof venues !=='undefined' && venues) { %>
+                        <% venues.forEach(v=> { %>
+                            <tr>
+                                <td>
+                                    <%= v.venue_id %>
+                                </td>
+                                <td>
+                                    <%= v.building %>
+                                </td>
+                                <td><strong>
+                                        <%= v.room_name %>
+                                    </strong></td>
+                                <td>
+                                    <%= v.capacity %> seats
+                                </td>
+                                <td>
+                                    <form action="/admin/venues/<%= v.venue_id %>/capacity" method="POST"
+                                        class="form-inline">
+                                        <input type="number" name="capacity" value="<%= v.capacity %>" min="1"
+                                            style="width: 80px;" required />
+                                        <button type="submit" class="btn btn-primary">Save</button>
+                                    </form>
+                                </td>
+                                <!-- PASTE HERE: Venue Delete Button -->
+                                <td>
+                                    <form action="/admin/venues/<%= v.venue_id %>/delete" method="POST"
+                                        style="display:inline;"
+                                        onsubmit="return confirm('Permanently delete <%= v.room_name %>?');">
+                                        <button type="submit" class="btn btn-danger"
+                                            style="padding: 6px 12px; font-size: 13px;">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tr>
+                            <% }) %>
+                                <% } %>
+                </tbody>
+            </table>
+
+            <!-- Add Venue Form -->
+            <h4 style="margin-top: 25px;">Add New Campus Venue</h4>
+            <form action="/admin/venues" method="POST" class="form-inline">
+                <input type="text" name="building" placeholder="Building Name (e.g. SIIT Main)" required />
+                <input type="text" name="room_name" placeholder="Room Name (e.g. Lab 301)" required />
+                <input type="number" name="capacity" placeholder="Capacity" min="1" required style="width: 100px;" />
+                <button type="submit" class="btn btn-approve">+ Add Venue</button>
+            </form>
+        </div>
+
+</body>
+
+</html>

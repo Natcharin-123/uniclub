@@ -1,0 +1,237 @@
+<%# views/clubs/create.ejs %>
+
+    <!DOCTYPE html>
+    <html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Create Club | SIIT TU Clubs & Events</title>
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                font-family: Arial, sans-serif;
+                background: #f5f7fb;
+                color: #1f2937;
+            }
+
+            .navbar {
+                background: #ffffff;
+                border-bottom: 1px solid #e5e7eb;
+                padding: 20px 8%;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .brand {
+                font-size: 21px;
+                font-weight: bold;
+                color: #2563eb;
+                text-decoration: none;
+            }
+
+            .back-link {
+                color: #475569;
+                text-decoration: none;
+                font-size: 14px;
+            }
+
+            .container {
+                max-width: 740px;
+                margin: 55px auto;
+                padding: 0 20px;
+            }
+
+            .heading {
+                margin-bottom: 25px;
+            }
+
+            .heading h1 {
+                font-size: 30px;
+                margin-bottom: 10px;
+            }
+
+            .heading p {
+                color: #64748b;
+                line-height: 1.6;
+            }
+
+            .card {
+                background: #ffffff;
+                border: 1px solid #e5e7eb;
+                border-radius: 16px;
+                padding: 35px;
+                box-shadow: 0 6px 25px rgba(0, 0, 0, 0.04);
+            }
+
+            .form-group {
+                margin-bottom: 25px;
+            }
+
+            label {
+                display: block;
+                font-size: 14px;
+                font-weight: bold;
+                margin-bottom: 10px;
+            }
+
+            input,
+            textarea {
+                width: 100%;
+                padding: 13px 15px;
+                border: 1px solid #cbd5e1;
+                border-radius: 8px;
+                font-family: inherit;
+                font-size: 15px;
+            }
+
+            input:focus,
+            textarea:focus {
+                outline: none;
+                border-color: #2563eb;
+            }
+
+            textarea {
+                min-height: 150px;
+                resize: vertical;
+            }
+
+            .hint {
+                color: #64748b;
+                font-size: 12px;
+                margin-top: 8px;
+            }
+
+            .notice {
+                background: #eff6ff;
+                color: #1d4ed8;
+                border: 1px solid #bfdbfe;
+                padding: 16px;
+                border-radius: 10px;
+                font-size: 14px;
+                line-height: 1.6;
+                margin-bottom: 25px;
+            }
+
+            .error {
+                background: #fef2f2;
+                color: #b91c1c;
+                border: 1px solid #fecaca;
+                padding: 14px;
+                border-radius: 8px;
+                margin-bottom: 20px;
+            }
+
+            .actions {
+                display: flex;
+                gap: 12px;
+                justify-content: flex-end;
+                align-items: center;
+            }
+
+            .btn {
+                padding: 13px 22px;
+                border-radius: 8px;
+                font-size: 14px;
+                font-weight: bold;
+                text-decoration: none;
+                cursor: pointer;
+                border: none;
+            }
+
+            .btn-secondary {
+                background: #f1f5f9;
+                color: #334155;
+            }
+
+            .btn-primary {
+                background: #2563eb;
+                color: #ffffff;
+            }
+
+            .btn-primary:hover {
+                background: #1d4ed8;
+            }
+
+            @media (max-width: 600px) {
+                .navbar {
+                    padding: 18px 20px;
+                }
+
+                .container {
+                    margin: 30px auto;
+                }
+
+                .card {
+                    padding: 22px;
+                }
+
+                .actions {
+                    flex-direction: column-reverse;
+                }
+
+                .btn {
+                    width: 100%;
+                    text-align: center;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <nav class="navbar">
+            <a href="/dashboard" class="brand">SIIT TU Clubs & Events</a>
+            <a href="/clubs" class="back-link">← Back to Clubs</a>
+        </nav>
+
+        <main class="container">
+            <div class="heading">
+                <h1>Create a New Club</h1>
+                <p>Have an idea for a new student club? Submit your proposal for administrator approval.</p>
+            </div>
+
+            <div class="card">
+                <% if (error) { %>
+                    <div class="error" role="alert">
+                        <%= error %>
+                    </div>
+                    <% } %>
+
+                        <div class="notice">
+                            <strong>How it works:</strong> Your proposal will be submitted with <strong>Pending</strong>
+                            status. Once an administrator approves your club, you will become its Manager.
+                        </div>
+
+                        <form action="/clubs/create" method="POST">
+                            <div class="form-group">
+                                <label for="club_name">Club Name *</label>
+                                <input type="text" id="club_name" name="club_name"
+                                    placeholder="e.g. SIIT Photography Club" maxlength="100"
+                                    value="<%= (typeof formData !== 'undefined' && formData.club_name) ? formData.club_name : '' %>"
+                                    required>
+                                <div class="hint">Maximum 100 characters.</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="description">Club Description</label>
+                                <textarea id="description" name="description"
+                                    placeholder="Describe your club, its purpose, and planned activities..."
+                                    maxlength="1000"><%= (typeof formData !== 'undefined' && formData.description) ? formData.description : '' %></textarea>
+                                <div class="hint">Maximum 1,000 characters.</div>
+                            </div>
+
+                            <div class="actions">
+                                <a href="/clubs" class="btn btn-secondary">Cancel</a>
+                                <button type="submit" class="btn btn-primary">Submit Proposal</button>
+                            </div>
+                        </form>
+            </div>
+        </main>
+    </body>
+
+    </html>

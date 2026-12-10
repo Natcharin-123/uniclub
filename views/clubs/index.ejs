@@ -1,0 +1,594 @@
+<%# views\clubs\index.ejs %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clubs Directory - UniClub</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+            color: #222;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 25px 20px;
+        }
+
+        /* Navigation */
+
+        .navbar {
+            background: white;
+            padding: 18px 25px;
+            border-radius: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 10px #0000000a;
+        }
+
+        .brand {
+            font-weight: bold;
+            font-size: 20px;
+            color: #243e70;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        a {
+            color: #2877bd;
+            text-decoration: none;
+        }
+
+        .nav-links a {
+            color: #333;
+        }
+
+        .nav-links .active {
+            color: #2877bd;
+            font-weight: bold;
+        }
+
+        .nav-links .logout {
+            color: #bd2635;
+        }
+
+        /* Hero */
+
+        .hero {
+            background: linear-gradient(110deg, #203d72, #315da5);
+            color: white;
+            padding: 35px;
+            margin-top: 25px;
+            border-radius: 15px;
+        }
+
+        .hero h1 {
+            margin: 0 0 10px;
+            font-size: 30px;
+        }
+
+        .hero p {
+            margin: 0;
+            color: #e2eaf8;
+            line-height: 1.6;
+        }
+
+        /* Search */
+
+        .panel {
+            background: white;
+            padding: 25px;
+            margin-top: 25px;
+            border-radius: 14px;
+            box-shadow: 0 2px 10px #00000008;
+        }
+
+        .panel h2 {
+            margin: 0 0 18px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            padding: 12px;
+            border: 1px solid #d4d9e3;
+            border-radius: 7px;
+            min-width: 240px;
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .create-club-section {
+            margin-top: 15px;
+        }
+
+        /* Buttons */
+
+        button,
+        .button-link {
+            padding: 11px 17px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-block;
+            text-align: center;
+            font-family: inherit;
+        }
+
+        .btn-blue {
+            background: #1678df;
+            color: white !important;
+        }
+
+        .btn-green {
+            background: #22a447;
+            color: white !important;
+        }
+
+        .btn-red {
+            background: #d43c4c;
+            color: white !important;
+        }
+
+        .btn-outline {
+            background: white;
+            color: #bf3544;
+            border: 1px solid #e1a0a7;
+        }
+
+        button:hover,
+        .button-link:hover {
+            opacity: 0.9;
+        }
+
+        /* Club Cards */
+
+        .clubs-grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(300px, 1fr)
+            );
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .club-card {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: 0 2px 10px #0000000a;
+            border: 1px solid #edf0f4;
+        }
+
+        .club-card h2 {
+            margin: 0 0 10px;
+            color: #203d72;
+        }
+
+        .description {
+            line-height: 1.6;
+            color: #555;
+            min-height: 50px;
+        }
+
+        .detail {
+            margin: 14px 0;
+            line-height: 1.5;
+        }
+
+        .detail strong {
+            color: #424b5c;
+        }
+
+        /* Status Badges */
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .status-approved {
+            background: #e5f5eb;
+            color: #208249;
+        }
+
+        .status-pending {
+            background: #fff0dc;
+            color: #a76510;
+        }
+
+        .status-other {
+            background: #edf0f4;
+            color: #586477;
+        }
+
+        /* Actions */
+
+        .actions {
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid #e8ebf0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .actions form {
+            margin: 0;
+        }
+
+        .actions button,
+        .actions .button-link {
+            width: 100%;
+        }
+
+        .notice {
+            background: #e8f6ed;
+            color: #207343;
+            padding: 12px;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .notice-pending {
+            background: #fff4e2;
+            color: #99600d;
+        }
+
+        .muted {
+            color: #7a8494;
+        }
+
+        .management-title {
+            margin: 0 0 5px;
+            font-size: 16px;
+            color: #203d72;
+        }
+
+        /* Manager Events */
+
+        .club-events {
+            margin-top: 15px;
+        }
+
+        .club-events .detail {
+            background: #f7f9fc;
+            padding: 12px;
+            border-radius: 7px;
+            margin: 10px 0;
+        }
+
+        .club-events .muted {
+            margin-top: 5px;
+            font-size: 13px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #6b7280;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+
+            .hero {
+                padding: 25px;
+            }
+
+            .hero h1 {
+                font-size: 25px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            .clubs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-form {
+                width: 100%;
+            }
+
+            .search-input {
+                width: 100%;
+                min-width: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <!-- Navigation -->
+    <!-- Navbar Component -->
+    <%- include('../partial/navbar') %>
+
+    <!-- Hero -->
+    <section class="hero">
+        <h1>Campus Clubs</h1>
+        <p>
+            Discover student clubs, connect with your community
+            and join activities at SIIT TU.
+        </p>
+    </section>
+
+    <!-- Search and Create Club -->
+    <section class="panel">
+        <h2>Clubs Directory</h2>
+
+        <form
+            class="search-form"
+            method="GET"
+            action="/clubs"
+        >
+            <input
+                class="search-input"
+                type="text"
+                name="q"
+                placeholder="Search campus clubs..."
+                value="<%= q %>"
+            >
+
+            <button
+                class="btn-blue"
+                type="submit"
+            >
+                Search
+            </button>
+        </form>
+
+        <!-- Create Club: Student Only -->
+        <% if (currentUser && currentUser.role === 'Student') { %>
+            <div class="create-club-section">
+                <a
+                    href="/clubs/create"
+                    class="button-link btn-green"
+                >
+                    + Create Club
+                </a>
+            </div>
+        <% } %>
+    </section>
+
+    <!-- Clubs List -->
+    <% if (clubs.length === 0) { %>
+
+        <section class="panel empty">
+            No clubs found.
+        </section>
+
+    <% } else { %>
+
+        <div class="clubs-grid">
+
+            <% clubs.forEach(club => { %>
+
+                <article class="club-card">
+
+                    <h2><%= club.club_name %></h2>
+
+                    <p class="description">
+                        <%= club.description || 'No description available.' %>
+                    </p>
+
+                    <div class="detail">
+                        <strong>👤 Manager:</strong>
+                        <%= club.manager_name || 'Not assigned' %>
+                    </div>
+
+                    <div class="detail">
+                        <strong>Status:</strong>
+
+                        <span class="status <%= club.status === 'Approved' ? 'status-approved' : club.status === 'Pending' ? 'status-pending' : 'status-other' %>">
+                            <%= club.status %>
+                        </span>
+                    </div>
+                    <!-- Show notice to the student who proposed this club -->
+<% if (currentUser && Number(currentUser.user_id) === Number(club.manager_id) && club.status !== 'Approved') { %>
+  <% if (club.status === 'Pending') { %>
+    <div class="notice notice-pending" style="margin-top: 14px;">
+      ⏳ Your club proposal is currently <strong>Pending</strong> administrator review.
+    </div>
+  <% } else if (club.status === 'Suspended' || club.status === 'Rejected') { %>
+    <div class="notice" style="background: #fee2e2; color: #991b1b; margin-top: 14px;">
+      ✕ This club proposal is <strong><%= club.status %></strong>.
+    </div>
+  <% } %>
+<% } %>
+
+<!-- View Club - Available to Everyone -->
+<% if (club.status === 'Approved') { %>
+    <div class="actions">
+        <a
+            href="/clubs/<%= club.club_id %>/view"
+            class="button-link btn-blue"
+        >
+            View Club
+        </a>
+    </div>
+<% } %>
+
+                    <!-- Student Actions -->
+                    <% if (
+                        currentUser &&
+                        currentUser.role === 'Student'
+                    ) { %>
+
+                        <div class="actions">
+
+                            <!-- Approved Membership -->
+                            <% if (club.membership_status === 'Approved') { %>
+
+                                <div class="notice">
+                                    ✓ Membership: Approved
+                                </div>
+
+                                <form
+                                    method="POST"
+                                    action="/clubs/<%= club.club_id %>/resign"
+                                    onsubmit="return confirm('Are you sure you want to resign from this club?');"
+                                >
+                                    <button
+                                        class="btn-outline"
+                                        type="submit"
+                                    >
+                                        Resign Club
+                                    </button>
+                                </form>
+
+                            <!-- Pending Membership -->
+                            <% } else if (club.membership_status === 'Pending') { %>
+                                <div class="notice notice-pending">
+                                    Membership: Pending Approval
+                                </div>
+                                <form method="POST" action="/clubs/<%= club.club_id %>/cancel-join" 
+                                    onsubmit="return confirm('Withdraw your request to join this club?');">
+                                    <button class="btn-outline" type="submit" style="color: #dc2626; border-color: #fca5a5; margin-top: 6px;">
+                                        ✕ Cancel Request
+                                    </button>
+                                </form>
+
+                            <!-- Rejected Membership -->
+                            <% } else if (club.membership_status === 'Rejected') { %>
+
+                                <p class="muted">
+                                    Membership: Rejected
+                                </p>
+
+                            <!-- Resigned Membership -->
+                            <% } else if (club.membership_status === 'Resigned') { %>
+
+                                <p class="muted">
+                                    Membership: Resigned
+                                </p>
+
+                                <% if (club.status === 'Approved') { %>
+
+                                    <form
+                                        method="POST"
+                                        action="/clubs/join"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="club_id"
+                                            value="<%= club.club_id %>"
+                                        >
+
+                                        <button
+                                            class="btn-green"
+                                            type="submit"
+                                        >
+                                            Join Club Again
+                                        </button>
+                                    </form>
+
+                                <% } %>
+
+                            <!-- First-Time Join -->
+                            <% } else if (club.status === 'Approved') { %>
+
+                                <form
+                                    method="POST"
+                                    action="/clubs/join"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="club_id"
+                                        value="<%= club.club_id %>"
+                                    >
+
+                                    <button
+                                        class="btn-green"
+                                        type="submit"
+                                    >
+                                        Join Club
+                                    </button>
+                                </form>
+
+                            <% } %>
+
+                        </div>
+
+                    <% } %>
+
+                    
+<!-- Manager and Admin Actions -->
+<% if (
+    currentUser &&
+    (
+        currentUser.role === 'Admin' ||
+        (
+            currentUser.role === 'Manager' &&
+            Number(currentUser.user_id) === Number(club.manager_id)
+        )
+    )
+) { %>
+
+
+                        <div class="actions">
+
+                            <h3 class="management-title">
+                                Club Management
+                            </h3>
+
+                            <a
+                                class="button-link btn-blue"
+                                href="/clubs/<%= club.club_id %>/edit"
+                            >
+                                Edit Club
+                            </a>
+
+                            <!-- Manager Club Events -->
+                            
+
+                        </div>
+
+                    <% } %>
+
+                </article>
+
+            <% }); %>
+
+        </div>
+
+    <% } %>
+
+</div>
+</body>
+</html>

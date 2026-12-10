@@ -1,0 +1,459 @@
+<%# views\admin-users.ejs %>
+
+    <!DOCTYPE html>
+    <html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>All Users & Activity - UniClub</title>
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background: #f4f6f9;
+                color: #222;
+            }
+
+            .container {
+                max-width: 1280px;
+                margin: 0 auto;
+                padding: 25px 20px;
+            }
+
+            .panel {
+                background: white;
+                padding: 25px;
+                margin-top: 15px;
+                border-radius: 14px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            }
+
+            .filter-bar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 15px;
+                margin-bottom: 20px;
+                flex-wrap: wrap;
+            }
+
+            .btn-filter {
+                padding: 8px 16px;
+                border-radius: 20px;
+                border: 1px solid #cbd5e1;
+                text-decoration: none;
+                color: #475569;
+                font-size: 13px;
+                font-weight: bold;
+            }
+
+            .btn-filter.active {
+                background: #0284c7;
+                color: white;
+                border-color: #0284c7;
+            }
+
+            .table-wrapper {
+                width: 100%;
+                overflow-x: auto;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                min-width: 950px;
+            }
+
+            thead {
+                background: #f8fafc;
+            }
+
+            th {
+                padding: 12px 16px;
+                text-align: left;
+                font-size: 12px;
+                text-transform: uppercase;
+                color: #64748b;
+            }
+
+            td {
+                padding: 12px 16px;
+                border-bottom: 1px solid #edf0f4;
+                font-size: 14px;
+            }
+
+            /* Clickable row hover effect */
+            .clickable-row {
+                cursor: pointer;
+                transition: background 0.15s ease;
+            }
+
+            .clickable-row:hover {
+                background: #f0f7ff;
+            }
+
+            .role-badge {
+                padding: 4px 10px;
+                border-radius: 20px;
+                font-size: 12px;
+                font-weight: bold;
+            }
+
+            .role-Admin {
+                background: #fee2e2;
+                color: #991b1b;
+            }
+
+            .role-Manager {
+                background: #e0f2fe;
+                color: #0369a1;
+            }
+
+            .role-Student {
+                background: #f1f5f9;
+                color: #475569;
+            }
+
+            .btn-back {
+                display: inline-block;
+                margin-bottom: 15px;
+                color: #0284c7;
+                text-decoration: none;
+                font-weight: bold;
+                font-size: 14px;
+            }
+
+            /* Modal Styles */
+            .modal-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(15, 23, 42, 0.6);
+                backdrop-filter: blur(3px);
+                z-index: 1000;
+                justify-content: center;
+                align-items: center;
+            }
+
+            .modal-card {
+                background: #ffffff;
+                width: 90%;
+                max-width: 750px;
+                max-height: 85vh;
+                border-radius: 16px;
+                overflow-y: auto;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+                padding: 30px;
+                position: relative;
+            }
+
+            .modal-close {
+                position: absolute;
+                top: 20px;
+                right: 20px;
+                background: #f1f5f9;
+                border: none;
+                font-size: 18px;
+                width: 32px;
+                height: 32px;
+                border-radius: 50%;
+                cursor: pointer;
+                font-weight: bold;
+                color: #475569;
+            }
+
+            .modal-close:hover {
+                background: #e2e8f0;
+                color: #0f172a;
+            }
+
+            .activity-section {
+                margin-top: 22px;
+                border-top: 1px solid #f1f5f9;
+                padding-top: 15px;
+            }
+
+            .activity-section h4 {
+                margin: 0 0 12px 0;
+                color: #1e293b;
+                font-size: 15px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .activity-item {
+                background: #f8fafc;
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                padding: 10px 14px;
+                margin-bottom: 8px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-size: 13.5px;
+            }
+
+            .empty-hint {
+                color: #94a3b8;
+                font-size: 13px;
+                font-style: italic;
+                margin-left: 5px;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="container">
+
+            <a href="/admin" class="btn-back">← Back to Admin Console</a>
+
+            <section class="panel">
+                <div class="filter-bar">
+                    <div>
+                        <h2 style="margin: 0; color: #1a2b49;">Registered Accounts & Club Memberships</h2>
+                        <small style="color: #64748b;">💡 Click on any user row to view their full activity
+                            history</small>
+                    </div>
+
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <a href="/admin/users?role=all"
+                            class="btn-filter <%= currentFilter === 'all' ? 'active' : '' %>">All Roles</a>
+                        <a href="/admin/users?role=Student"
+                            class="btn-filter <%= currentFilter === 'Student' ? 'active' : '' %>">Students Only</a>
+                        <a href="/admin/users?role=Manager"
+                            class="btn-filter <%= currentFilter === 'Manager' ? 'active' : '' %>">Managers Only</a>
+                        <a href="/admin/users?role=both"
+                            class="btn-filter <%= currentFilter === 'both' ? 'active' : '' %>">Students & Managers</a>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Student ID</th>
+                                <th>Full Name</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Active Club(s)</th>
+                                <th>Admin Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (usersList.length===0) { %>
+                                <tr>
+                                    <td colspan="8" style="text-align: center; color: #94a3b8; padding: 25px;">No
+                                        accounts found.</td>
+                                </tr>
+                                <% } else { %>
+                                    <% usersList.forEach(u=> { %>
+                                        <tr class="clickable-row" onclick="viewUserActivity('<%= u.user_id %>')">
+                                            <td>#<%= u.user_id %>
+                                            </td>
+                                            <td>
+                                                <%= u.student_id || '-' %>
+                                            </td>
+                                            <td><strong style="color: #0284c7;">
+                                                    <%= u.full_name %>
+                                                </strong></td>
+                                            <td>
+                                                <%= u.username %>
+                                            </td>
+                                            <td>
+                                                <%= u.email %>
+                                            </td>
+                                            <td><span class="role-badge role-<%= u.role %>">
+                                                    <%= u.role %>
+                                                </span></td>
+                                            <td>
+                                                <% if (u.active_clubs) { %>
+                                                    <span style="font-weight: 600; color: #166534;">
+                                                        <%= u.active_clubs %>
+                                                    </span>
+                                                    <% } else { %>
+                                                        <span style="color: #94a3b8;">None</span>
+                                                        <% } %>
+                                            </td>
+                                            <!-- PASTE HERE: Admin Actions Column -->
+                                            <td onclick="event.stopPropagation()">
+                                                <% if (u.role !=='Admin' ) { %>
+                                                    <form action="/admin/users/<%= u.user_id %>/delete" method="POST"
+                                                        style="margin: 0; display: inline;"
+                                                        onsubmit="return confirm('Permanently delete <%= u.full_name %>?');">
+                                                        <button type="submit" class="btn btn-danger"
+                                                            style="padding: 5px 10px; font-size: 12px;">Delete</button>
+                                                    </form>
+                                                    <% } else { %>
+                                                        <span style="color: #94a3b8;">-</span>
+                                                        <% } %>
+                                            </td>
+                                        </tr>
+                                        <% }); %>
+                                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- Modal for User Activity Details -->
+        <div class="modal-overlay" id="userModal" onclick="closeUserModal(event)">
+            <div class="modal-card" id="modalCard">
+                <button class="modal-close" onclick="closeModal()">✕</button>
+                <div id="modalLoading" style="text-align: center; padding: 40px; color: #64748b;">Loading user
+                    activities...</div>
+
+                <div id="modalContent" style="display: none;">
+                    <div style="border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 15px;">
+                        <h3 id="modalName" style="margin: 0; color: #1e3a8a; font-size: 22px;"></h3>
+                        <div style="color: #64748b; font-size: 13px; margin-top: 4px;" id="modalSubtitle"></div>
+                    </div>
+
+                    <!-- 1. Active Clubs -->
+                    <div class="activity-section">
+                        <h4>🟢 Current Active Clubs</h4>
+                        <div id="activeClubsList"></div>
+                    </div>
+
+                    <!-- 2. Resigned Clubs -->
+                    <div class="activity-section">
+                        <h4>🚪 Resigned Clubs History</h4>
+                        <div id="resignedClubsList"></div>
+                    </div>
+
+                    <!-- 3. Upcoming Registered Events -->
+                    <div class="activity-section">
+                        <h4>🎟️ Currently Enrolled Events (Upcoming)</h4>
+                        <div id="upcomingEventsList"></div>
+                    </div>
+
+                    <!-- 4. Finished Events -->
+                    <div class="activity-section">
+                        <h4>🏁 Past / Finished Events</h4>
+                        <div id="finishedEventsList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function formatDate(dateStr) {
+                if (!dateStr) return '-';
+                return new Date(dateStr).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            }
+
+            async function viewUserActivity(userId) {
+                const modal = document.getElementById('userModal');
+                const loading = document.getElementById('modalLoading');
+                const content = document.getElementById('modalContent');
+
+                modal.style.display = 'flex';
+                loading.style.display = 'block';
+                content.style.display = 'none';
+
+                try {
+                    const res = await fetch(`/admin/users/${userId}/activity-json`);
+                    if (!res.ok) throw new Error('Failed to load user details');
+                    const data = await res.json();
+
+                    // Populate User Header
+                    document.getElementById('modalName').textContent = data.user.full_name;
+                    document.getElementById('modalSubtitle').textContent =
+                        `ID: #${data.user.user_id} | Student ID: ${data.user.student_id || 'N/A'} | Role: ${data.user.role} | Email: ${data.user.email}`;
+
+                    // Populate Active Clubs
+                    const activeList = document.getElementById('activeClubsList');
+                    if (data.activeClubs.length === 0) {
+                        activeList.innerHTML = '<span class="empty-hint">No active clubs.</span>';
+                    } else {
+                        activeList.innerHTML = data.activeClubs.map(c => `
+                    <div class="activity-item">
+                        <strong>${c.club_name}</strong>
+                        <span style="color: #166534; font-size: 12px; font-weight: bold;">Joined: ${formatDate(c.join_date)}</span>
+                    </div>
+                `).join('');
+                    }
+
+                    // Populate Resigned Clubs (shows BOTH Joined Date and Resigned Date)
+                    const resignedList = document.getElementById('resignedClubsList');
+                    if (data.resignedClubs.length === 0) {
+                        resignedList.innerHTML = '<span class="empty-hint">No resignation history.</span>';
+                    } else {
+                        resignedList.innerHTML = data.resignedClubs.map(c => `
+    <div class="activity-item" style="border-left: 4px solid #ef4444; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <strong>${c.club_name}</strong>
+        <div style="font-size: 11px; color: #64748b; margin-top: 2px;">
+          Joined: ${formatDate(c.join_date)}
+        </div>
+      </div>
+      <span style="color: #991b1b; font-size: 12px; font-weight: bold;">
+        Resigned: ${formatDate(c.resign_date)}
+      </span>
+    </div>
+  `).join('');
+                    }
+
+                    // Populate Upcoming Registered Events
+                    const upcomingList = document.getElementById('upcomingEventsList');
+                    if (data.upcomingEvents.length === 0) {
+                        upcomingList.innerHTML = '<span class="empty-hint">No upcoming event bookings.</span>';
+                    } else {
+                        upcomingList.innerHTML = data.upcomingEvents.map(e => `
+                    <div class="activity-item" style="border-left: 4px solid #0284c7;">
+                        <div>
+                            <strong>${e.title}</strong>
+                            <div style="font-size: 12px; color: #64748b;">${e.club_name} &bull; ${e.building || ''} ${e.room_name || ''}</div>
+                        </div>
+                        <span style="color: #0369a1; font-size: 12px; font-weight: bold;">${formatDate(e.start_date)}</span>
+                    </div>
+                `).join('');
+                    }
+
+                    // Populate Finished Events
+                    const finishedList = document.getElementById('finishedEventsList');
+                    if (data.finishedEvents.length === 0) {
+                        finishedList.innerHTML = '<span class="empty-hint">No completed events yet.</span>';
+                    } else {
+                        finishedList.innerHTML = data.finishedEvents.map(e => `
+                    <div class="activity-item" style="border-left: 4px solid #10b981;">
+                        <div>
+                            <strong>${e.title}</strong>
+                            <div style="font-size: 12px; color: #64748b;">${e.club_name} &bull; Status: ${e.reg_status}</div>
+                        </div>
+                        <span style="color: #059669; font-size: 12px;">Finished: ${formatDate(e.end_date)}</span>
+                    </div>
+                `).join('');
+                    }
+
+                    loading.style.display = 'none';
+                    content.style.display = 'block';
+
+                } catch (err) {
+                    loading.innerHTML = `<span style="color: red;">Error: ${err.message}</span>`;
+                }
+            }
+
+            function closeModal() {
+                document.getElementById('userModal').style.display = 'none';
+            }
+
+            function closeUserModal(e) {
+                if (e.target.id === 'userModal') closeModal();
+            }
+        </script>
+
+    </body>
+
+    </html>

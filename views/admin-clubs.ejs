@@ -1,0 +1,143 @@
+<%# views/admin-clubs.ejs %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Campus Clubs - Admin Console</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; color: #222; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 25px 20px; }
+    .btn-back { display: inline-block; margin-bottom: 15px; color: #0284c7; text-decoration: none; font-weight: bold; font-size: 14px; }
+    .panel { background: white; padding: 25px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+    .table-wrapper { width: 100%; overflow-x: auto; margin-top: 15px; }
+    table { width: 100%; border-collapse: collapse; min-width: 950px; }
+    thead { background: #f8fafc; }
+    th { padding: 12px 16px; text-align: left; font-size: 12px; text-transform: uppercase; color: #64748b; }
+    td { padding: 12px 16px; border-bottom: 1px solid #edf0f4; font-size: 14px; vertical-align: middle; }
+    tbody tr:hover { background: #fafbfd; }
+    .btn { padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; text-decoration: none; display: inline-block; }
+    .btn-approve { background: #28a745; color: white; }
+    .btn-suspend { background: #f59e0b; color: white; }
+    .btn-danger { background: #dc3545; color: white; }
+    .btn-primary { background: #007bff; color: white; }
+    .status-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+    .status-approved { background: #e5f5eb; color: #208249; }
+    .status-pending { background: #fff0dc; color: #a76510; }
+    .status-suspended { background: #fee2e2; color: #991b1b; }
+    .form-inline { display: inline-flex; gap: 6px; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/admin" class="btn-back">← Back to Admin Console</a>
+    <section class="panel">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="margin: 0; color: #1a2b49;">🏛️ All Campus Clubs Management</h2>
+        <span style="background: #e0f2fe; color: #0284c7; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 13px;">
+          <%= clubsList.length %> Total Clubs
+        </span>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Club Name</th>
+              <th>Status</th>
+              <th>Approval Actions</th>
+              <th>Current Manager</th>
+              <th>Manager Assignment Controls</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (clubsList.length === 0) { %>
+              <tr><td colspan="6" style="text-align: center; color: #6c757d; padding: 20px;">No clubs found.</td></tr>
+            <% } else { %>
+              <% clubsList.forEach(c => { %>
+                <tr>
+                  <td>#<%= c.club_id %></td>
+                  <td>
+                    <strong><%= c.club_name %></strong>
+                    <div style="font-size: 12px; color: #6c757d;"><%= c.description || 'No description' %></div>
+                  </td>
+                  <td>
+                    <span class="status-badge status-<%= c.status.toLowerCase() %>"><%= c.status %></span>
+                  </td>
+                  <td>
+                <!-- 1. For PENDING clubs: Show Approve and Reject -->
+                <% if (c.status === 'Pending') { %>
+                  <form action="/admin/clubs/<%= c.club_id %>/status" method="POST" style="display:inline;">
+                    <input type="hidden" name="status" value="Approved">
+                    <button type="submit" class="btn btn-approve">Approve</button>
+                  </form>
+                  <form action="/admin/clubs/<%= c.club_id %>/status" method="POST" style="display:inline;" onsubmit="return confirm('Reject this club proposal?');">
+                    <input type="hidden" name="status" value="Rejected">
+                    <button type="submit" class="btn btn-danger">Reject</button>
+                  </form>
+                <% } %>
+
+                <!-- 2. For APPROVED clubs: Show Suspend button -->
+                <% if (c.status === 'Approved') { %>
+                  <form action="/admin/clubs/<%= c.club_id %>/status" method="POST" style="display:inline;" onsubmit="return confirm('Suspend this club? All active events will be cancelled.');">
+                    <input type="hidden" name="status" value="Suspended">
+                    <button type="submit" class="btn btn-suspend">Suspend</button>
+                  </form>
+                <% } %>
+
+                <!-- 3. For SUSPENDED clubs: Show Reactivate (Approve) button -->
+                <% if (c.status === 'Suspended') { %>
+                  <form action="/admin/clubs/<%= c.club_id %>/status" method="POST" style="display:inline;">
+                    <input type="hidden" name="status" value="Approved">
+                    <button type="submit" class="btn btn-approve">Reactivate</button>
+                  </form>
+                <% } %>
+
+                <!-- 4. DELETE BUTTON: Show on any status other than Approved and Pending (Suspended or Rejected) -->
+                <% if (c.status !== 'Approved' && c.status !== 'Pending') { %>
+                  <form action="/admin/clubs/<%= c.club_id %>/delete" method="POST" style="display:inline;" onsubmit="return confirm('Permanently delete this club?');">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                  </form>
+                <% } %>
+              </td>
+                  <td>
+                    <% if (c.manager_id) { %>
+                      <strong><%= c.manager_name || 'User #' + c.manager_id %></strong>
+                    <% } else { %>
+                      <span style="color: #94a3b8; font-style: italic;">No Manager Assigned</span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <% if (c.manager_id) { %>
+                      <form action="/admin/clubs/<%= c.club_id %>/remove-manager" method="POST" onsubmit="return confirm('Remove <%= c.manager_name %> as manager?');" style="display:inline;">
+                        <button type="submit" class="btn btn-danger">Remove Manager</button>
+                      </form>
+                    <% } else { %>
+                      <% const eligible = (typeof clubMembers !== 'undefined' && clubMembers) ? clubMembers.filter(m => m.club_id === c.club_id) : []; %>
+                      <% if (eligible.length > 0) { %>
+                        <form action="/admin/clubs/<%= c.club_id %>/appoint-manager" method="POST" class="form-inline">
+                          <select name="user_id" required style="padding: 5px; font-size: 12px;">
+                            <option value="">-- Appoint Member --</option>
+                            <% eligible.forEach(member => { %>
+                              <option value="<%= member.user_id %>"><%= member.full_name %> (<%= member.student_id || 'ID: ' + member.user_id %>)</option>
+                            <% }); %>
+                          </select>
+                          <button type="submit" class="btn btn-primary" style="padding: 5px 10px; font-size: 12px;">Appoint</button>
+                        </form>
+                      <% } else { %>
+                        <span style="font-size: 12px; color: #94a3b8;">No approved members</span>
+                      <% } %>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
