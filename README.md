@@ -33,7 +33,7 @@ This project was built with the help of AI tools. I used ChatGPT to generate cod
 
 ## Tech Stack
 
-- **Backend:** Node.js
+- - **Backend:** Node.js, Express
 - **Database:** MySQL (`mysql2` driver)
 - **Views:** EJS templates
 - **Security:** bcrypt password hashing, parameterized queries, session-based authentication
@@ -83,7 +83,7 @@ mysql -u root -p < database/6_Event_Scheduler.sql
 
 ### 4. Run the app
 ```bash
-node app.js
+npm start
 ```
 Open http://localhost:3000 in your browser.
 
@@ -100,3 +100,9 @@ app.js         application entry point
 ```
 
 <!-- Screenshots: add images to a docs/ folder and link them here, e.g. ![Dashboard](docs/dashboard.png) -->
+
+## Known Limitations
+
+- No CSRF tokens on forms (mitigated with `SameSite=Lax` session cookies).
+- No rate limiting on login attempts.
+- Demo accounts and passwords are for local development only.
