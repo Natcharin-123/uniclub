@@ -218,8 +218,29 @@ exports.getAllUsers = async (req, res) => {
 // Fetches complete activity breakdown for the modal
 exports.getUserActivityDetails = async (req, res) => {
     const targetUserId = Number(req.params.id);
+        const viewer = req.session.user;
+
+    if (!Number.isSafeInteger(targetUserId) || targetUserId <= 0) {
+        return res.status(400).json({ error: 'Invalid user ID' });
+    }
 
     try {
+                // Managers may only view members of clubs they manage.
+        if (viewer.role === 'Manager') {
+            const [allowed] = await db.query(
+                `SELECT 1
+                 FROM enrolled e
+                 JOIN clubs c ON e.club_id = c.club_id
+                 WHERE e.user_id = ?
+                   AND c.manager_id = ?
+                 LIMIT 1`,
+                [targetUserId, viewer.user_id]
+            );
+
+            if (allowed.length === 0) {
+                return res.status(403).json({ error: 'Forbidden' });
+            }
+        }
         // A. Basic User Info
         const [users] = await db.query(
             `SELECT user_id, student_id, full_name,
