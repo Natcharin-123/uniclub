@@ -33,7 +33,7 @@ This project was built with the help of AI tools. I used ChatGPT to generate cod
 
 ## Tech Stack
 
-- - **Backend:** Node.js, Express
+- **Backend:** Node.js, Express
 - **Database:** MySQL (`mysql2` driver)
 - **Views:** EJS templates
 - **Security:** bcrypt password hashing, parameterized queries, session-based authentication
