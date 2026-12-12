@@ -60,7 +60,9 @@ app.use(
         resave: false,
         saveUninitialized: false,
         cookie: {
-            maxAge: 1000 * 60 * 60 * 24 // 1 day
+            maxAge: 1000 * 60 * 60 * 24, // 1 day
+            httpOnly: true,   // JavaScript in the page cannot read the cookie
+            sameSite: 'lax'   // blocks most cross-site form attacks (basic CSRF protection)
         }
     })
 );

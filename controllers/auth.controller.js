@@ -19,6 +19,11 @@ exports.register = async (req, res, next) => {
                 error: 'Please fill in all required fields (Full name, username, email, password).'
             });
         }
+if (password.length < 8) {
+            return res.render('auth/register', {
+                error: 'Password must be at least 8 characters long.'
+            });
+        }
 
         // 2. Institutional email validation
         // Accepts @student.ac.th, @uniclub.ac.th, or @siit.tu.ac.th
@@ -98,20 +103,27 @@ exports.login = async (req, res, next) => {
             return res.render('auth/login', { error: 'Invalid email or password.' });
         }
 
-        // Save user info into session (the user is now logged in!)
-        req.session.user = {
-            user_id: user.user_id,
-            student_id: user.student_id,
-            full_name: user.full_name,
-            username: user.username,
-            email: user.email,
-            role: user.role
-        };
+                // Create a fresh session ID on login (prevents session fixation)
+        req.session.regenerate((err) => {
+            if (err) {
+                console.error('Session regenerate error:', err);
+                return res.render('auth/login', { error: 'Login failed due to a server error.' });
+            }
 
-        console.log(`✅ Logged in as: ${user.full_name} (${user.role})`);
+            req.session.user = {
+                user_id: user.user_id,
+                student_id: user.student_id,
+                full_name: user.full_name,
+                username: user.username,
+                email: user.email,
+                role: user.role
+            };
 
-        // Redirect to dashboard
-        res.redirect('/dashboard');
+            console.log(`✅ Logged in as: ${user.full_name} (${user.role})`);
+
+            // Save first, then redirect, so the new session exists before the next request
+            req.session.save(() => res.redirect('/dashboard'));
+        });
 
     } catch (err) {
         console.error('Login Error:', err);
