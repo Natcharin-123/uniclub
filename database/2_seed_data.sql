@@ -17,43 +17,43 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- ==============================================================
 INSERT INTO users (user_id, student_id, full_name, username, email, password_hash, role) VALUES
 -- Admin
-(1, NULL, 'System Administrator', 'admin_user', 'admin@g.siit.tu.ac.th', 
+(1, NULL, 'System Administrator', 'admin_user', 'admin@uniclub.local', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Admin'),
 
 -- Club Managers
-(2, '66010001', 'Somchai Jaidee', 'somchai_mgr', 'somchai@g.siit.tu.ac.th', 
+(2, '66010001', 'Somchai Jaidee', 'somchai_mgr', 'somchai@uniclub.local', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Manager'),
-(3, '66010002', 'Siriwan Meechai', 'siriwan_mgr', 'siriwan@g.siit.tu.ac.th', 
+(3, '66010002', 'Siriwan Meechai', 'siriwan_mgr', 'siriwan@uniclub.local', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Manager'),
-(4, '66010003', 'Thanaporn Sukontapatipark', 'thanaporn_mgr', 'thanaporn@g.siit.tu.ac.th', 
+(4, '66010003', 'Thanaporn Sukontapatipark', 'thanaporn_mgr', 'thanaporn@uniclub.local', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Manager'),
 
 -- Enrolled Active Students
-(5, '66010004', 'Somsri Raksadee', 'somsri_std', 'somsri@g.siit.tu.ac.th', 
+(5, '66010004', 'Somsri Raksadee', 'somsri_std', 'somsri@uniclub.local', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Student'),
-(6, '66010005', 'Anan Sukjai', 'anan_std', 'anan@g.siit.tu.ac.th', 
+(6, '66010005', 'Anan Sukjai', 'anan_std', 'anan@uniclub.local', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Student'),
-(7, '66010006', 'Chayanon Petchrat', 'chayanon_std', 'chayanon@g.siit.tu.ac.th', 
+(7, '66010006', 'Chayanon Petchrat', 'chayanon_std', 'chayanon@uniclub.local', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Student'),
-(8, '66010007', 'Natthamon Wongsuwan', 'natthamon_std', 'natthamon@g.siit.tu.ac.th', 
+(8, '66010007', 'Natthamon Wongsuwan', 'natthamon_std', 'natthamon@uniclub.local', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Student'),
-(9, '66010008', 'Kittisak Boonmee', 'kittisak_std', 'kittisak@g.siit.tu.ac.th', 
+(9, '66010008', 'Kittisak Boonmee', 'kittisak_std', 'kittisak@uniclub.local', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Student'),
-(10, '66010009', 'Supaporn Chaiyapruk', 'supaporn_std', 'supaporn@g.siit.tu.ac.th', 
+(10, '66010009', 'Supaporn Chaiyapruk', 'supaporn_std', 'supaporn@uniclub.local', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Student'),
 
 -- Pending Applicants (2 per club)
-(11, '66010010', 'Peerapat Ruangrit', 'peerapat_std', 'peerapat@g.siit.tu.ac.th', 
+(11, '66010010', 'Peerapat Ruangrit', 'peerapat_std', 'peerapat@uniclub.local', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Student'),
-(12, '66010011', 'Nattaphol Thongdee', 'nattaphol_std', 'nattaphol@g.siit.tu.ac.th', 
+(12, '66010011', 'Nattaphol Thongdee', 'nattaphol_std', 'nattaphol@uniclub.local', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Student'),
-(13, '66010012', 'Kanyarat Maneerat', 'kanyarat_std', 'kanyarat@g.siit.tu.ac.th', 
+(13, '66010012', 'Kanyarat Maneerat', 'kanyarat_std', 'kanyarat@uniclub.local', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Student'),
-(14, '66010013', 'Warit Charoenphon', 'warit_std', 'warit@g.siit.tu.ac.th', 
+(14, '66010013', 'Warit Charoenphon', 'warit_std', 'warit@uniclub.local', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Student'),
-(15, '66010014', 'Pitchapa Srisawat', 'pitchapa_std', 'pitchapa@g.siit.tu.ac.th', 
+(15, '66010014', 'Pitchapa Srisawat', 'pitchapa_std', 'pitchapa@uniclub.local', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Student'),
-(16, '66010015', 'Tawatchai Prasert', 'tawatchai_std', 'tawatchai@g.siit.tu.ac.th', 
+(16, '66010015', 'Tawatchai Prasert', 'tawatchai_std', 'tawatchai@uniclub.local', 
 '$2b$10$CZ82IxQrnm6rhm38kPbYouXcpaMMviOuxztFnj5f.4krqnzRfSNqm', 'Student');
 
 -- ==============================================================

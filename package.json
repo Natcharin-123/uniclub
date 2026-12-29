@@ -1,7 +1,7 @@
 {
   "name": "css326_project_uniclub",
   "version": "1.0.0",
-  "description": "",
+  "description": "Campus club management web app (Node.js, Express, EJS, MySQL)",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
